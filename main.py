@@ -1,11 +1,11 @@
 import pygame
 import constants
-from logger import log_state
-from logger import log_event
+from logger import *
 import player
 import circleshape
 import asteroid
 import asteroidfield
+import shot
 import sys
 
 
@@ -22,10 +22,12 @@ def main():
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.Group()
     asteroids = pygame.sprite.Group()
+    shots = pygame.sprite.Group()
 
     player.Player.containers = (updatable, drawable)
     asteroid.Asteroid.containers = (updatable, drawable, asteroids)
     asteroidfield.AsteroidField.containers = (updatable)
+    shot.Shot.containers = (updatable, drawable, shots)
 
     character = player.Player(constants.SCREEN_WIDTH/2, constants.SCREEN_HEIGHT/2)
     field = asteroidfield.AsteroidField()
@@ -44,6 +46,12 @@ def main():
                 log_event("player_hit")
                 print("Game over!")
                 sys.exit()
+        for spacerock in asteroids:
+            for bullet in shots:
+                if bullet.collides_with(spacerock) == True:
+                    log_event("asteroid_shot")
+                    bullet.kill()
+                    spacerock.split()
         pygame.display.flip()
         frames = clock.tick(60)
         dt = frames/1000
